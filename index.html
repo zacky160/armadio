@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Armadio — Your Intelligent Wardrobe</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+:root {
+  --bg: #faf8f5; --bg2: #f2ede6; --card: #ffffff;
+  --accent: #c4a06a; --accent-dark: #a07d48; --accent-light: #f0e8d8;
+  --text: #1a1714; --text2: #6b5d4f; --text3: #a8998a;
+  --border: #e8e2d9; --red: #c0392b; --green: #2d6a4f; --green-light: #d8f3dc;
+  --radius: 14px; --radius-sm: 8px;
+  --shadow: 0 2px 16px rgba(60,40,20,0.08); --shadow-lg: 0 8px 40px rgba(60,40,20,0.13);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--text); font-family: -apple-system,'Helvetica Neue',Arial,sans-serif; min-height:100vh; font-size:15px; line-height:1.5; }
+h1,h2,h3,.serif { font-family: Georgia,'Times New Roman',serif; }
+#root { max-width:430px; margin:0 auto; min-height:100vh; position:relative; }
+.screen { min-height:100vh; display:flex; flex-direction:column; }
+
+.btn-primary { background:var(--text); color:var(--bg); border:none; border-radius:40px; padding:14px 28px; font-size:15px; font-weight:600; cursor:pointer; width:100%; transition:all 0.2s; letter-spacing:0.3px; }
+.btn-primary:active { transform:scale(0.98); opacity:0.9; }
+.btn-primary:disabled { opacity:0.4; cursor:not-allowed; }
+.btn-accent { background:var(--accent); color:#fff; border:none; border-radius:40px; padding:14px 28px; font-size:15px; font-weight:600; cursor:pointer; width:100%; transition:all 0.2s; }
+.btn-accent:active { transform:scale(0.98); }
+.btn-ghost { background:transparent; color:var(--text2); border:1.5px solid var(--border); border-radius:40px; padding:12px 24px; font-size:14px; font-weight:500; cursor:pointer; transition:all 0.2s; }
+.btn-ghost:active { background:var(--bg2); }
+
+.card { background:var(--card); border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); padding:20px; }
+.card-accent { background:linear-gradient(135deg, var(--text) 0%, #3d2b1a 100%); border-radius:var(--radius); padding:24px; color:#fff; }
+
+.chip { display:inline-flex; align-items:center; padding:7px 14px; border-radius:30px; font-size:13px; font-weight:500; border:1.5px solid var(--border); background:var(--card); color:var(--text2); cursor:pointer; transition:all 0.18s; margin:4px; user-select:none; }
+.chip.selected { background:var(--text); color:#fff; border-color:var(--text); }
+.chip-accent.selected { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+.bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:430px; background:rgba(250,248,245,0.96); backdrop-filter:blur(12px); border-top:1px solid var(--border); display:flex; padding:8px 0 20px; z-index:100; }
+.nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; padding:6px 4px; color:var(--text3); font-size:10px; font-weight:500; transition:color 0.2s; }
+.nav-item.active { color:var(--text); }
+
+.input { width:100%; padding:13px 16px; border:1.5px solid var(--border); border-radius:var(--radius-sm); background:var(--card); color:var(--text); font-size:15px; outline:none; transition:border 0.2s; font-family:inherit; }
+.input:focus { border-color:var(--accent); }
+.input-label { font-size:12px; font-weight:600; color:var(--text3); text-transform:uppercase; letter-spacing:0.7px; margin-bottom:6px; }
+
+.photo-upload { width:100%; border:2px dashed var(--border); border-radius:var(--radius); display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; background:var(--bg2); transition:all 0.2s; gap:10px; height:200px; }
+.photo-upload:hover { border-color:var(--accent); background:var(--accent-light); }
+
+.wardrobe-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0 16px 100px; }
+.wardrobe-item { background:var(--card); border-radius:var(--radius); border:1px solid var(--border); overflow:hidden; cursor:pointer; transition:transform 0.2s; }
+.wardrobe-item:active { transform:scale(0.97); }
+.wardrobe-item-img { aspect-ratio:3/4; background:var(--bg2); display:flex; align-items:center; justify-content:center; font-size:44px; overflow:hidden; }
+.wardrobe-item-img img { width:100%; height:100%; object-fit:cover; }
+
+.outfit-card { background:var(--card); border-radius:var(--radius); border:1px solid var(--border); padding:18px 16px; margin-bottom:12px; box-shadow:var(--shadow); transition:transform 0.15s,box-shadow 0.15s; }
+.outfit-card:active { transform:scale(0.985); box-shadow:var(--shadow-lg); }
+.sell-card { border-radius:var(--radius); padding:16px; border:1.5px solid #f0d4a0; background:linear-gradient(135deg,#fffbf2,#fef9ed); margin-bottom:10px; }
+
+.progress-bar { height:4px; background:var(--border); border-radius:4px; overflow:hidden; }
+.progress-fill { height:100%; background:var(--accent); border-radius:4px; transition:width 0.4s ease; }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+.fade-up { animation:fadeUp 0.4s ease forwards; }
+.fade-in { animation:fadeIn 0.3s ease forwards; }
+
+::-webkit-scrollbar { display:none; }
+* { scrollbar-width:none; }
+
+.tag { display:inline-block; padding:3px 9px; border-radius:30px; font-size:11px; font-weight:600; letter-spacing:0.4px; }
+.tag-gold { background:#f5e9d0; color:#8a6020; }
+.tag-red { background:#fdecea; color:var(--red); }
+.tag-green { background:var(--green-light); color:var(--green); }
+
+.modal-overlay { position:fixed; inset:0; background:rgba(26,23,20,0.6); z-index:200; display:flex; align-items:flex-end; justify-content:center; }
+.modal-sheet { background:var(--bg); border-radius:20px 20px 0 0; width:100%; max-width:430px; max-height:90vh; overflow-y:auto; padding:24px 20px 40px; animation:slideUp 0.3s ease; }
+.modal-handle { width:40px; height:4px; background:var(--border); border-radius:4px; margin:0 auto 20px; }
+
+.avatar-display { display:flex; justify-content:center; align-items:center; background:var(--bg2); border-radius:var(--radius); padding:40px 20px; margin-bottom:20px; position:relative; height:320px; }
+.avatar-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
+.color-picker { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.color-swatch { width:44px; height:44px; border-radius:50%; border:2px solid var(--border); cursor:pointer; transition:all 0.2s; }
+.color-swatch.selected { border-color:var(--text); box-shadow:0 0 0 3px var(--accent-light); }
+
+.tryon-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+.tryon-item { background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+.tryon-img { width:100%; aspect-ratio:1; background:var(--bg2); display:flex; align-items:center; justify-content:center; font-size:32px; overflow:hidden; }
+.tryon-img img { width:100%; height:100%; object-fit:cover; }
+.tryon-info { padding:10px; }
+.tryon-info div:first-child { fontweight:600; font-size:13px; margin-bottom:2px; }
+.tryon-info div:nth-child(2) { font-size:11px; color:var(--accent); font-weight:700; margin-bottom:4px; }
+.tryon-link { display:block; margin-top:6px; padding:6px 0; text-align:center; background:var(--accent-light); border:none; border-radius:6px; color:var(--accent-dark); font-size:11px; font-weight:600; cursor:pointer; text-decoration:none; transition:background 0.2s; }
+.tryon-link:active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useCallback, useEffect, useRef } = React;
+
+// ── Brand Database ────────────────────────────────────────────────────────────
+const BRAND_LINKS = {
+  'Zara': 'https://www.zara.com/en', 'H&M': 'https://www2.hm.com/en/index.html',
+  'Mango': 'https://shop.mango.com/en', 'Primark': 'https://www.primark.com',
+  'Pull&Bear': 'https://www.pullandbear.com/en', 'Stradivarius': 'https://www.stradivarius.com/en',
+  'Bershka': 'https://www.bershka.com/en', 'ASOS': 'https://www.asos.com',
+  'COS': 'https://www.cos.com/en', 'Uniqlo': 'https://www.uniqlo.com/en',
+  '& Other Stories': 'https://www.andotherstories.com/en', 'Arket': 'https://www.arket.com/en',
+  'Massimo Dutti': 'https://www.massimodutti.com/en', 'Reiss': 'https://www.reiss.com',
+  'Whistles': 'https://www.whistles.com', 'Sandro': 'https://www.sandro-paris.com/en',
+  'Maje': 'https://www.maje.com/en', 'Sézane': 'https://www.sezane.com/en',
+  'A.P.C.': 'https://www.apc-us.com', 'Isabel Marant': 'https://www.isabelmarant.com',
+  'Totême': 'https://www.toteme.com', 'Jacquemus': 'https://www.jacquemus.com',
+  'Ganni': 'https://www.ganni.com', 'Acne Studios': 'https://www.acnestudios.com',
+  'By Malene Birger': 'https://www.bymalenebirger.com', 'Soeur': 'https://www.soeur.net',
+};
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+const CATEGORIES = ['Tops','Bottoms','Dresses','Outerwear','Shoes','Bags','Accessories','Knitwear'];
+const CAT_EMOJI = { Tops:'👕', Bottoms:'👖', Dresses:'👗', Outerwear:'🧥', Shoes:'👟', Bags:'👜', Accessories:'💍', Knitwear:'🧶' };
+const COLORS = ['Black','White','Cream','Grey','Navy','Blue','Camel','Brown','Beige','Olive','Green','Red','Pink','Burgundy','Stripe','Print'];
+const COLOR_HEX = { Black:'#1a1a1a',White:'#ffffff',Cream:'#fffbf0',Grey:'#9e9e9e',Navy:'#1a2744',Blue:'#3a7bd5',Camel:'#c4a06a',Brown:'#7d5a3c',Beige:'#d4bc99',Olive:'#6b7c3f',Green:'#2d6a4f',Red:'#c0392b',Pink:'#e8a0b4',Burgundy:'#7c2438',Stripe:'#888',Print:'#a06070' };
+const SEASONS = ['All Year','Spring/Summer','Autumn/Winter'];
+const STYLE_VIBES = ['Minimal','Classic','Parisian','Bohemian','Streetwear','Preppy','Romantic','Editorial'];
+const BUDGETS = [{ v:'budget', l:'Budget', s:'Zara, H&M, Primark' },{ v:'mid', l:'Mid-range', s:'COS, Mango, Uniqlo' },{ v:'premium', l:'Premium', s:'Sézane, A.P.C., Arket' }];
+const BRANDS_BY_TIER = {
+  budget: ['Zara','H&M','Mango','Primark','Pull&Bear','Stradivarius','Bershka','ASOS'],
+  mid: ['COS','Uniqlo','& Other Stories','Arket','Massimo Dutti','Reiss','Whistles','Sandro','Maje'],
+  premium: ['Sézane','A.P.C.','Isabel Marant','Totême','Jacquemus','Ganni','Acne Studios','By Malene Birger','Soeur']
+};
+const ALL_BRANDS = [...BRANDS_BY_TIER.budget, ...BRANDS_BY_TIER.mid, ...BRANDS_BY_TIER.premium];
+const GAP_SUGGESTIONS = {
+  Tops:['a classic white button-down','a fitted ribbed top','a silk blouse'],
+  Bottoms:['straight-leg trousers','wide-leg linen pants','a midi skirt'],
+  Dresses:['a versatile shirt dress','a slip dress in neutral','a wrap midi dress'],
+  Outerwear:['a tailored blazer','a trench coat','an oversized wool coat'],
+  Shoes:['white leather sneakers','block-heel mules','black ankle boots'],
+  Bags:['a structured tote','a crossbody bag','a minimalist clutch'],
+  Knitwear:['a fine-knit crewneck','a chunky cardigan','a merino roll-neck'],
+  Accessories:['a silk scarf','a leather belt','dainty gold earrings']
+};
+
+// ── State ─────────────────────────────────────────────────────────────────────
+const INITIAL_STATE = {
+  screen:'welcome',
+  user:{ name:'', city:'', styleVibes:[], colorPalette:[], budget:'mid', brands:[], avatar:{skinTone:'#f4c4a8',hairColor:'#4a3728',bodyShape:'pear'}, onboardingDone:false },
+  items:[], wearLogs:[], savedOutfits:[]
+};
+const STORAGE_KEY = 'armadio_v6';
+function loadState() {
+  try { const r = localStorage.getItem(STORAGE_KEY); return r ? {...INITIAL_STATE,...JSON.parse(r)} : INITIAL_STATE; }
+  catch { return INITIAL_STATE; }
+}
+function saveState(s) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {} }
+
+// ── Utils ─────────────────────────────────────────────────────────────────────
+function uid() { return Math.random().toString(36).slice(2)+Date.now().toString(36); }
+function wearCount(itemId, logs) { return logs.filter(l=>l.itemId===itemId).length; }
+function cpw(item, logs) {
+  const c = wearCount(item.id, logs);
+  return item.purchasePrice ? +(item.purchasePrice/Math.max(1,c)).toFixed(2) : null;
+}
+function computeClosetScore(items, logs) {
+  if (!items.length) return 0;
+  const cats = new Set(items.map(i=>i.category));
+  const variety = Math.min(25, cats.size*5);
+  const usage = Math.round((items.filter(i=>wearCount(i.id,logs)>0).length/items.length)*40);
+  const eff = Math.round((items.filter(i=>{ const c=cpw(i,logs); return c!==null&&c<5; }).length/items.length)*35);
+  return Math.min(100, variety+usage+eff);
+}
+function getSellCandidates(items, logs) {
+  const now = Date.now();
+  return items.filter(item => {
+    const c = wearCount(item.id, logs);
+    const age = (now - item.addedAt)/(1000*60*60*24);
+    return (c===0&&age>30) || (item.purchasePrice&&cpw(item,logs)>8&&c<3);
+  });
+}
+function getResaleEstimate(item) {
+  if (!item.purchasePrice) return null;
+  let r = 0.35;
+  if (BRANDS_BY_TIER.premium.includes(item.brand)) r = 0.55;
+  else if (BRANDS_BY_TIER.mid.includes(item.brand)) r = 0.42;
+  return Math.round(item.purchasePrice*r);
+}
+function getResalePlatform(item) {
+  return BRANDS_BY_TIER.premium.includes(item.brand) ? 'Vestiaire Collective' : 'Vinted';
+}
+function detectMood(text) {
+  const t = (text||'').toLowerCase();
+  if (/work|office|meeting|professional/.test(t)) return 'work';
+  if (/date|romantic|dinner|evening|cocktail/.test(t)) return 'romantic';
+  if (/party|night|club|bar|drinks/.test(t)) return 'evening';
+  return 'casual';
+}
+function scoreItem(item, mood, brands) {
+  const moodMap = {
+    work:{ Tops:2,Bottoms:2,Outerwear:2,Knitwear:2,Shoes:1,Dresses:2,Bags:1,Accessories:1 },
+    romantic:{ Dresses:3,Tops:2,Shoes:2,Accessories:2,Bags:1,Bottoms:1,Outerwear:1,Knitwear:1 },
+    evening:{ Dresses:3,Tops:2,Shoes:2,Bags:2,Accessories:2,Bottoms:1,Outerwear:1,Knitwear:1 },
+    casual:{ Tops:1,Bottoms:1,Dresses:1,Shoes:1,Outerwear:1,Knitwear:1,Bags:1,Accessories:1 }
+  };
+  const m = (moodMap[mood]||moodMap.casual)[item.category]||1;
+  const b = (brands||[]).includes(item.brand) ? 2 : 0;
+  return m + b;
+}
+function generateOutfits(items, occasionText, user, count=3) {
+  const mood = detectMood(occasionText);
+  const brands = user.brands || [];
+  const score = i => scoreItem(i, mood, brands);
+  const byType = (cats) => items.filter(i=>cats.includes(i.category)).sort((a,b)=>score(b)-score(a));
+  const tops = byType(['Tops','Knitwear']);
+  const bottoms = byType(['Bottoms']);
+  const dresses = byType(['Dresses']);
+  const shoes = byType(['Shoes']);
+  const outerwear = byType(['Outerwear']);
+  const bags = byType(['Bags']);
+  const accs = byType(['Accessories']);
+  const combos = [];
+  tops.forEach(top => {
+    bottoms.forEach(bottom => {
+      const it = [top, bottom];
+      let sc = 1+score(top)+score(bottom);
+      if (shoes[0]) { it.push(shoes[0]); sc+=score(shoes[0]); }
+      if (outerwear[0]) { it.push(outerwear[0]); sc+=score(outerwear[0])*0.5; }
+      if (bags[0]) { it.push(bags[0]); sc+=0.5; }
+      if (accs[0]) { it.push(accs[0]); sc+=0.5; }
+      combos.push({ id:uid(), items:it, score:sc, mood });
+    });
+  });
+  dresses.forEach(dress => {
+    const it = [dress];
+    let sc = score(dress)*2;
+    if (shoes[0]) { it.push(shoes[0]); sc+=score(shoes[0]); }
+    if (outerwear[0]) { it.push(outerwear[0]); sc+=score(outerwear[0])*0.5; }
+    if (bags[0]) { it.push(bags[0]); sc+=0.5; }
+    if (accs[0]) { it.push(accs[0]); sc+=0.5; }
+    combos.push({ id:uid(), items:it, score:sc, mood });
+  });
+  const seen = new Set();
+  return combos.filter(c => {
+    const k = c.items.slice(0,2).map(i=>i.id).sort().join('|');
+    if (seen.has(k)) return false; seen.add(k); return true;
+  }).sort((a,b)=>b.score-a.score).slice(0,count);
+}
+function getGapSuggestion(items, userBrands, budget) {
+  const cats = new Set(items.map(i=>i.category));
+  const missing = CATEGORIES.filter(c=>!cats.has(c)||items.filter(i=>i.category===c).length<2);
+  if (!missing.length) return null;
+  const cat = missing[0];
+  const sugs = GAP_SUGGESTIONS[cat]||['a versatile piece'];
+  const sug = sugs[Math.floor(Math.random()*sugs.length)];
+  const tierBrands = BRANDS_BY_TIER[budget]||BRANDS_BY_TIER.mid;
+  const brand = userBrands.find(b=>tierBrands.includes(b))||tierBrands[0];
+  const newLooks = Math.max(4, Math.round(items.length*1.2));
+  return { cat, suggestion:sug, suggestedBrand:brand, newLooks };
+}
+
+// ── Phase 2C: Value Metrics ────────────────────────────────────────────────────
+function calculateCostSaved(items, wearLogs) {
+  if (wearLogs.length===0) return 0;
+  const costPerNewWear = 45;
+  const totalIfBoughtNew = wearLogs.length * costPerNewWear;
+  const totalSpent = items.reduce((s,i)=>s+(i.purchasePrice||0),0);
+  return Math.max(0, totalIfBoughtNew - totalSpent);
+}
+function calculateWastePrevented(items, wearLogs) {
+  const thisMonth = Date.now() - (30*24*60*60*1000);
+  const thisMonthWears = wearLogs.filter(w=>w.date>thisMonth).length;
+  const costPerNewWear = 45;
+  return thisMonthWears * costPerNewWear;
+}
+function calculateResaleRecovered(items, wearLogs) {
+  const neverWorn = items.filter(i=>!wearLogs.some(w=>w.itemId===i.id));
+  return neverWorn.reduce((total,item)=>{
+    let est = 0;
+    if (item.purchasePrice) {
+      const b = item.brand||'';
+      if (['Isabel Marant','A.P.C.','Sézane'].includes(b)) est = Math.round(item.purchasePrice*0.6);
+      else if (['COS','Mango','Uniqlo'].includes(b)) est = Math.round(item.purchasePrice*0.4);
+      else est = Math.round(item.purchasePrice*0.25);
+    }
+    return total + est;
+  },0);
+}
+
+// ── Avatar Component ──────────────────────────────────────────────────────────
+// ── Avatar (fashion mannequin) ────────────────────────────────────────────────
+function Avatar({ avatar, outfitItems = [], size = 'lg' }) {
+  const W  = size === 'lg' ? 160 : size === 'sm' ? 110 : 80;
+  const H  = size === 'lg' ? 280 : size === 'sm' ? 195 : 142;
+  const cx = W / 2;
+  const sk = avatar?.skinTone  || '#f4c4a8';
+  const hc = avatar?.hairColor || '#4a3728';
+
+  const dress = outfitItems.find(i => i.category === 'Dresses');
+  const top   = outfitItems.find(i => ['Tops','Knitwear'].includes(i.category));
+  const bot   = outfitItems.find(i => i.category === 'Bottoms');
+  const shoe  = outfitItems.find(i => i.category === 'Shoes');
+  const outer = outfitItems.find(i => i.category === 'Outerwear');
+  const bag   = outfitItems.find(i => i.category === 'Bags');
+  const acc   = outfitItems.find(i => i.category === 'Accessories');
+
+  const tc = (outer?.color && COLOR_HEX[outer.color]) || (top?.color && COLOR_HEX[top.color]) || '#d4c9be';
+  const bc = bot?.color  ? COLOR_HEX[bot.color]  : '#b8b0a6';
+  const dc = dress?.color ? COLOR_HEX[dress.color] : null;
+  const sc = shoe?.color  ? COLOR_HEX[shoe.color]  : '#4a3728';
+
+  // Key proportions (scaled to W×H)
+  const hr  = W * 0.125;          // head radius
+  const hcy = hr * 1.55;          // head centre Y
+  const ny  = hcy + hr;           // neck top
+  const nh  = hr * 0.55;          // neck height
+  const sy  = ny + nh;            // shoulder Y
+  const tw  = W * 0.44;           // torso width
+  const th  = H * 0.26;           // torso height
+  const hy  = sy + th;            // hip Y
+  const lh  = H * 0.34;           // leg height
+  const lw  = tw * 0.29;          // leg width
+  const sry = H - hr * 0.5;       // shoe Y
+
+  // Dress skirt path
+  const skirtPath = `M ${cx-tw*0.42} ${hy} Q ${cx-tw*0.62} ${hy+lh*0.5} ${cx-tw*0.55} ${sry-hr*0.4}
+    L ${cx+tw*0.55} ${sry-hr*0.4} Q ${cx+tw*0.62} ${hy+lh*0.5} ${cx+tw*0.42} ${hy} Z`;
+
+  return (
+    <div style={{position:'relative',display:'inline-block'}}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{display:'block'}}>
+        {/* ── Hair ── */}
+        <ellipse cx={cx} cy={hcy - hr*0.55} rx={hr*1.18} ry={hr*0.95} fill={hc}/>
+        <rect x={cx-hr*1.1} y={hcy-hr*0.15} width={hr*0.38} height={hr*1.1} rx={hr*0.19} fill={hc}/>
+        <rect x={cx+hr*0.72} y={hcy-hr*0.15} width={hr*0.38} height={hr*1.1} rx={hr*0.19} fill={hc}/>
+        {/* ── Head ── */}
+        <circle cx={cx} cy={hcy} r={hr} fill={sk}/>
+        {/* Eyes */}
+        <circle cx={cx-hr*0.32} cy={hcy+hr*0.08} r={hr*0.09} fill="rgba(0,0,0,0.25)"/>
+        <circle cx={cx+hr*0.32} cy={hcy+hr*0.08} r={hr*0.09} fill="rgba(0,0,0,0.25)"/>
+        {/* Smile */}
+        <path d={`M ${cx-hr*0.22} ${hcy+hr*0.38} Q ${cx} ${hcy+hr*0.52} ${cx+hr*0.22} ${hcy+hr*0.38}`}
+          stroke="rgba(0,0,0,0.2)" strokeWidth={hr*0.09} fill="none" strokeLinecap="round"/>
+        {/* ── Neck ── */}
+        <rect x={cx-hr*0.26} y={ny} width={hr*0.52} height={nh} rx={hr*0.16} fill={sk}/>
+        {/* ── Arms ── */}
+        <rect x={cx-tw/2-hr*0.36} y={sy+hr*0.2} width={hr*0.36} height={th*0.78} rx={hr*0.18} fill={tc}/>
+        <rect x={cx+tw/2}           y={sy+hr*0.2} width={hr*0.36} height={th*0.78} rx={hr*0.18} fill={tc}/>
+        {/* ── Body ── */}
+        {dc ? (
+          <>
+            {/* Dress bodice */}
+            <rect x={cx-tw*0.42} y={sy} width={tw*0.84} height={th} rx={hr*0.22} fill={dc}/>
+            {/* Dress skirt */}
+            <path d={skirtPath} fill={dc}/>
+          </>
+        ) : (
+          <>
+            {/* Top */}
+            <rect x={cx-tw/2} y={sy} width={tw} height={th} rx={hr*0.22} fill={tc}/>
+            {/* Waistband */}
+            <rect x={cx-tw/2} y={hy-hr*0.14} width={tw} height={hr*0.28} rx={hr*0.12} fill={bc} opacity={0.7}/>
+            {/* Legs */}
+            <rect x={cx-tw/2+lw*0.12} y={hy+hr*0.1} width={lw} height={lh} rx={hr*0.16} fill={bc}/>
+            <rect x={cx+tw/2-lw*1.12} y={hy+hr*0.1} width={lw} height={lh} rx={hr*0.16} fill={bc}/>
+          </>
+        )}
+        {/* ── Shoes ── */}
+        {dc ? (
+          <>
+            <ellipse cx={cx-tw*0.12} cy={sry} rx={lw*0.58} ry={hr*0.32} fill={sc}/>
+            <ellipse cx={cx+tw*0.12} cy={sry} rx={lw*0.58} ry={hr*0.32} fill={sc}/>
+          </>
+        ) : (
+          <>
+            <ellipse cx={cx-tw/2+lw*0.62} cy={sry} rx={lw*0.62} ry={hr*0.32} fill={sc}/>
+            <ellipse cx={cx+tw/2-lw*0.62} cy={sry} rx={lw*0.62} ry={hr*0.32} fill={sc}/>
+          </>
+        )}
+      </svg>
+      {/* Floating emoji badges */}
+      {bag && <span style={{position:'absolute',right:size==='lg'?-18:-12,bottom:'32%',fontSize:size==='lg'?18:12,filter:'drop-shadow(0 1px 2px rgba(0,0,0,0.18))'}}>👜</span>}
+      {acc && <span style={{position:'absolute',left:size==='lg'?-18:-12,top:'22%',fontSize:size==='lg'?16:11,filter:'drop-shadow(0 1px 2px rgba(0,0,0,0.18))'}}>✨</span>}
+      {outer && <span style={{position:'absolute',right:size==='lg'?-18:-12,top:'30%',fontSize:size==='lg'?16:11,filter:'drop-shadow(0 1px 2px rgba(0,0,0,0.18))'}}>🧥</span>}
+    </div>
+  );
+}
+
+// ── Icons ─────────────────────────────────────────────────────────────────────
+const Icon = ({ name, size=22, color='currentColor' }) => {
+  const p = { stroke:color, strokeWidth:'1.8', strokeLinecap:'round', strokeLinejoin:'round', fill:'none' };
+  const icons = {
+    home: <svg width={size} height={size} viewBox="0 0 24 24" {...p}><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>,
+    wardrobe: <svg width={size} height={size} viewBox="0 0 24 24" {...p}><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><path d="M9 8l-2 2 2 2"/><path d="M15 8l2 2-2 2"/></svg>,
+    spark: <svg width={size} height={size} viewBox="0 0 24 24" {...p}><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>,
+    profile: <svg width={size} height={size} viewBox="0 0 24 24" {...p}><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>,
+    plus: <svg width={size} height={size} viewBox="0 0 24 24" {...{...p,strokeWidth:'2'}}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+    camera: <svg width={size} height={size} viewBox="0 0 24 24" {...p}><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>,
+    trash: <svg width={size} height={size} viewBox="0 0 24 24" {...p}><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>,
+    heart: <svg width={size} height={size} viewBox="0 0 24 24" {...p}><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 000-7.6z"/></svg>,
+    close: <svg width={size} height={size} viewBox="0 0 24 24" {...{...p,strokeWidth:'2'}}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+    check: <svg width={size} height={size} viewBox="0 0 24 24" {...{...p,strokeWidth:'2.5'}}><polyline points="20 6 9 17 4 12"/></svg>,
+  };
+  return icons[name]||null;
+};
+
+// ── App ───────────────────────────────────────────────────────────────────────
+function App() {
+  const [state, setState] = useState(()=>loadState());
+  useEffect(()=>{ saveState(state); },[state]);
+
+  const dispatch = useCallback((action) => {
+    setState(prev => {
+      switch(action.type) {
+        case 'SET_SCREEN': return {...prev, screen:action.payload};
+        case 'UPDATE_USER': return {...prev, user:{...prev.user,...action.payload}};
+        case 'ADD_ITEM': return {...prev, items:[...prev.items,action.payload]};
+        case 'REMOVE_ITEM': return {...prev, items:prev.items.filter(i=>i.id!==action.payload)};
+        case 'ADD_WEAR_LOG': return {...prev, wearLogs:[...prev.wearLogs,action.payload]};
+        case 'SAVE_OUTFIT': return {...prev, savedOutfits:[...prev.savedOutfits,action.payload]};
+        case 'REMOVE_SAVED_OUTFIT': return {...prev, savedOutfits:prev.savedOutfits.filter(o=>o.id!==action.payload)};
+        case 'RESET_STATE': return {...INITIAL_STATE, screen:'welcome'};
+        default: return prev;
+      }
+    });
+  },[]);
+
+  const screenMap = {
+    welcome: <WelcomeScreen dispatch={dispatch}/>,
+    onboarding: <OnboardingScreen state={state} dispatch={dispatch}/>,
+    home: <HomeScreen state={state} dispatch={dispatch}/>,
+    wardrobe: <WardrobeScreen state={state} dispatch={dispatch}/>,
+    optimizer: <OptimizerScreen state={state} dispatch={dispatch}/>,
+    profile: <ProfileScreen state={state} dispatch={dispatch}/>,
+  };
+  const isMain = ['home','wardrobe','optimizer','profile'].includes(state.screen);
+
+  return (<div>{screenMap[state.screen]||screenMap.home}{isMain && <BottomNav screen={state.screen} dispatch={dispatch}/>}</div>);
+}
+
+// ── Nav ───────────────────────────────────────────────────────────────────────
+function BottomNav({ screen, dispatch }) {
+  const nav = [{id:'home',label:'Today',icon:'home'},{id:'wardrobe',label:'Wardrobe',icon:'wardrobe'},{id:'optimizer',label:'Optimize',icon:'spark'},{id:'profile',label:'Profile',icon:'profile'}];
+  return (<nav className="bottom-nav">{nav.map(n=><div key={n.id} className={`nav-item${screen===n.id?' active':''}`} onClick={()=>dispatch({type:'SET_SCREEN',payload:n.id})}><Icon name={n.icon} size={22} color={screen===n.id?'#1a1714':'#a8998a'}/><span>{n.label}</span></div>)}</nav>);
+}
+
+// ── Welcome ───────────────────────────────────────────────────────────────────
+function WelcomeScreen({ dispatch }) {
+  return (<div className="screen fade-in" style={{background:'var(--text)',color:'#fff',justifyContent:'space-between',padding:'60px 32px 56px'}}><div><div style={{fontSize:12,letterSpacing:'2.5px',color:'var(--accent)',fontWeight:700,textTransform:'uppercase',marginBottom:20}}>Est. Milano</div><h1 style={{fontSize:56,lineHeight:1.0,marginBottom:14}}>Armadio</h1><p style={{fontSize:17,color:'rgba(255,255,255,0.55)',lineHeight:1.65,fontStyle:'italic',fontFamily:'Georgia,serif'}}>Your intelligent wardrobe —<br/>dressed with intention.</p></div><div style={{textAlign:'center'}}><div style={{fontSize:72,marginBottom:32}}>👗</div><div style={{display:'flex',flexDirection:'column',gap:12}}><button className="btn-accent" style={{fontSize:16}} onClick={()=>dispatch({type:'SET_SCREEN',payload:'onboarding'})}>Begin</button><button className="btn-ghost" style={{borderColor:'rgba(255,255,255,0.15)',color:'rgba(255,255,255,0.5)'}} onClick={()=>{const p=localStorage.getItem(STORAGE_KEY);try{const d=JSON.parse(p);if(d&&d.user&&d.user.onboardingDone)dispatch({type:'SET_SCREEN',payload:'home'});else dispatch({type:'SET_SCREEN',payload:'onboarding'});}catch{dispatch({type:'SET_SCREEN',payload:'onboarding'});}}}> Continue existing wardrobe</button></div><p style={{marginTop:24,fontSize:11,color:'rgba(255,255,255,0.25)'}}>Free. No subscription. Data stays on your device.</p></div></div>);
+}
+
+// ── Onboarding ────────────────────────────────────────────────────────────────
+function OnboardingScreen({ state, dispatch }) {
+  const [step, setStep] = useState(0);
+  const TOTAL = 5;
+  const next = () => {
+    if (step < TOTAL-1) setStep(s=>s+1);
+    else { dispatch({type:'UPDATE_USER',payload:{onboardingDone:true}}); dispatch({type:'SET_SCREEN',payload:'wardrobe'}); }
+  };
+  const steps = [
+    <StepName state={state} dispatch={dispatch} onNext={next}/>,
+    <StepStyle state={state} dispatch={dispatch} onNext={next}/>,
+    <StepBrands state={state} dispatch={dispatch} onNext={next}/>,
+    <StepAvatar state={state} dispatch={dispatch} onNext={next}/>,
+    <StepReady state={state} dispatch={dispatch} onNext={next}/>,
+  ];
+  return (<div className="screen" style={{background:'var(--bg)'}}><div style={{padding:'52px 24px 0',display:'flex',alignItems:'center',gap:12}}>{step>0 && (<button onClick={()=>setStep(s=>s-1)} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text2)',padding:'4px',marginLeft:-4}}><svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>)}<div style={{flex:1}}><div className="progress-bar"><div className="progress-fill" style={{width:`${((step+1)/TOTAL)*100}%`}}/></div></div><span style={{fontSize:12,color:'var(--text3)',fontWeight:500}}>{step+1}/{TOTAL}</span></div></div><div style={{flex:1,overflowY:'auto',paddingBottom:40}} className="fade-up" key={step}>{steps[step]}</div></div>);
+}
+
+function StepName({ state, dispatch, onNext }) {
+  const [name, setName] = useState(state.user.name);
+  const [city, setCity] = useState(state.user.city);
+  return (<div style={{padding:'32px 24px'}}><div style={{fontSize:11,letterSpacing:'2px',color:'var(--accent)',fontWeight:700,textTransform:'uppercase',marginBottom:8}}>Step 1</div><h2 style={{fontSize:30,marginBottom:6,lineHeight:1.2}}>Let's get to know you</h2><p style={{color:'var(--text2)',marginBottom:24,lineHeight:1.6}}>Quick setup — under 3 minutes, we promise.</p><div className="card" style={{background:'linear-gradient(135deg,var(--accent-light),#fff)',border:'1.5px solid var(--accent)',marginBottom:24}}><div style={{display:'flex',gap:12,alignItems:'flex-start'}}><div style={{fontSize:24,flexShrink:0}}>♻️</div><div><div style={{fontWeight:700,fontSize:14,marginBottom:3}}>Buy less, wear more</div><div style={{fontSize:12,color:'var(--text2)',lineHeight:1.5}}>Track what you own, get smarter outfit ideas, and never waste money on closet clutter again.</div></div></div></div><div style={{display:'flex',flexDirection:'column',gap:18}}><div><div className="input-label">Your name</div><input className="input" placeholder="Sofia" value={name} onChange={e=>setName(e.target.value)}/></div><div><div className="input-label">Your city</div><input className="input" placeholder="Milan, Paris, Amsterdam…" value={city} onChange={e=>setCity(e.target.value)}/></div><div><div className="input-label" style={{marginBottom:10}}>Budget range</div><div style={{display:'flex',flexDirection:'column',gap:10}}>{BUDGETS.map(b=><label key={b.v} style={{display:'flex',alignItems:'center',gap:14,padding:'14px 16px',border:`1.5px solid ${state.user.budget===b.v?'var(--text)':'var(--border)'}`,borderRadius:10,cursor:'pointer',background:state.user.budget===b.v?'var(--text)':'var(--card)',color:state.user.budget===b.v?'#fff':'var(--text)',transition:'all 0.2s'}} onClick={()=>dispatch({type:'UPDATE_USER',payload:{budget:b.v}})}><div style={{flex:1}}><div style={{fontWeight:600,fontSize:15}}>{b.l}</div><div style={{fontSize:12,opacity:0.6,marginTop:1}}>{b.s}</div></div>{state.user.budget===b.v&&<Icon name="check" size={18} color="#fff"/>}</label>)}</div></div></div><div style={{marginTop:32}}><button className="btn-primary" disabled={!name.trim()} onClick={()=>{ dispatch({type:'UPDATE_USER',payload:{name:name.trim(),city:city.trim()}}); onNext(); }}>Continue</button></div></div>);
+}
+
+function StepStyle({ state, dispatch, onNext }) {
+  const vibes = state.user.styleVibes, colors = state.user.colorPalette;
+  const toggle = (arr, key, val) => { const u=arr.includes(val)?arr.filter(x=>x!==val):[...arr,val]; dispatch({type:'UPDATE_USER',payload:{[key]:u}}); };
+  return (<div style={{padding:'32px 24px'}}><div style={{fontSize:11,letterSpacing:'2px',color:'var(--accent)',fontWeight:700,textTransform:'uppercase',marginBottom:8}}>Step 2</div><h2 style={{fontSize:30,marginBottom:6,lineHeight:1.2}}>Your aesthetic</h2><p style={{color:'var(--text2)',marginBottom:24,lineHeight:1.6}}>Pick everything that resonates with your style.</p><div className="input-label" style={{marginBottom:8}}>Style vibes</div><div style={{display:'flex',flexWrap:'wrap',marginBottom:24}}>{STYLE_VIBES.map(v=><span key={v} className={`chip${vibes.includes(v)?' selected':''}`} onClick={()=>toggle(vibes,'styleVibes',v)}>{v}</span>)}</div><div className="input-label" style={{marginBottom:8}}>Colour palette</div><div style={{display:'flex',flexWrap:'wrap',gap:6,marginBottom:28}}>{COLORS.map(c=><div key={c} onClick={()=>toggle(colors,'colorPalette',c)} style={{display:'flex',alignItems:'center',gap:6,padding:'6px 12px',border:`1.5px solid ${colors.includes(c)?'var(--text)':'var(--border)'}`,borderRadius:30,cursor:'pointer',background:colors.includes(c)?'var(--text)':'var(--card)',transition:'all 0.15s'}}><div style={{width:11,height:11,borderRadius:'50%',background:COLOR_HEX[c]||'#ccc',border:c==='White'?'1px solid #ddd':'none',flexShrink:0}}/><span style={{fontSize:12,fontWeight:500,color:colors.includes(c)?'#fff':'var(--text2)'}}>{c}</span></div>)}</div><button className="btn-primary" onClick={onNext} disabled={vibes.length===0}>Continue</button></div>);
+}
+
+function StepBrands({ state, dispatch, onNext }) {
+  const sel = state.user.brands;
+  const toggle = b => { const u=sel.includes(b)?sel.filter(x=>x!==b):[...sel,b]; dispatch({type:'UPDATE_USER',payload:{brands:u}}); };
+  const budget = state.user.budget;
+  const primary = BRANDS_BY_TIER[budget]||BRANDS_BY_TIER.mid;
+  const others = ALL_BRANDS.filter(b=>!primary.includes(b));
+  return (<div style={{padding:'32px 24px'}}><div style={{fontSize:11,letterSpacing:'2px',color:'var(--accent)',fontWeight:700,textTransform:'uppercase',marginBottom:8}}>Step 3</div><h2 style={{fontSize:30,marginBottom:6,lineHeight:1.2}}>Brand DNA</h2><p style={{color:'var(--text2)',marginBottom:8,lineHeight:1.6}}>We use this to personalise gap suggestions and outfit scoring.</p><div style={{background:'var(--accent-light)',borderRadius:10,padding:'10px 14px',marginBottom:24,fontSize:13,color:'var(--accent-dark)'}}>💡 For example: "A <strong>COS</strong> linen trouser would unlock 8 new looks."</div><div className="input-label" style={{marginBottom:8}}>Your tier — {BUDGETS.find(b=>b.v===budget)?.l}</div><div style={{display:'flex',flexWrap:'wrap',marginBottom:20}}>{primary.map(b=><span key={b} className={`chip chip-accent${sel.includes(b)?' selected':''}`} onClick={()=>toggle(b)}>{b}</span>)}</div><div className="input-label" style={{marginBottom:8}}>Other brands you love</div><div style={{display:'flex',flexWrap:'wrap',marginBottom:28}}>{others.map(b=><span key={b} className={`chip${sel.includes(b)?' selected':''}`} onClick={()=>toggle(b)}>{b}</span>)}</div><button className="btn-primary" onClick={onNext}>{sel.length===0?'Skip for now':`Continue with ${sel.length} brand${sel.length>1?'s':''}`}</button></div>);
+}
+
+function StepAvatar({ state, dispatch, onNext }) {
+  const avatar = state.user.avatar || {skinTone:'#f4c4a8',hairColor:'#4a3728',bodyShape:'pear'};
+  const skinTones = ['#f4c4a8','#e8b88d','#d4a574','#c97f55','#9d6844','#6b4423'];
+  const hairColors = ['#1a1410','#4a3728','#6b4423','#8b6f47','#a8956a','#d4a574'];
+  const setAvatar = (key, val) => dispatch({type:'UPDATE_USER',payload:{avatar:{...avatar,[key]:val}}});
+  return (<div style={{padding:'32px 24px'}}><div style={{fontSize:11,letterSpacing:'2px',color:'var(--accent)',fontWeight:700,textTransform:'uppercase',marginBottom:8}}>Step 4</div><h2 style={{fontSize:30,marginBottom:6,lineHeight:1.2}}>Your Manichino</h2><p style={{color:'var(--text2)',marginBottom:20,lineHeight:1.6}}>Create your virtual avatar for try-ons.</p><div style={{display:'flex',justifyContent:'center',marginBottom:24}}><Avatar avatar={avatar} size="lg"/></div><div><div className="input-label" style={{marginBottom:10}}>Skin tone</div><div className="color-picker">{skinTones.map(c=><div key={c} className={`color-swatch${avatar.skinTone===c?' selected':''}`} style={{background:c}} onClick={()=>setAvatar('skinTone',c)}/>)}</div></div><div><div className="input-label" style={{marginBottom:10}}>Hair colour</div><div className="color-picker">{hairColors.map(c=><div key={c} className={`color-swatch${avatar.hairColor===c?' selected':''}`} style={{background:c}} onClick={()=>setAvatar('hairColor',c)}/>)}</div></div><button className="btn-primary" style={{marginTop:24}} onClick={onNext}>Continue</button></div>);
+}
+
+function StepReady({ state, onNext }) {
+  return (<div style={{padding:'48px 24px',textAlign:'center'}}><div style={{fontSize:72,marginBottom:20}}>✨</div><h2 style={{fontSize:30,marginBottom:10}}>Ready, {state.user.name||'bella'}</h2><p style={{color:'var(--text2)',fontSize:15,lineHeight:1.7,marginBottom:28}}>Your wardrobe intelligence is configured. Now let's build your closet.</p><div style={{background:'var(--accent-light)',borderRadius:14,padding:'20px 18px',marginBottom:28,textAlign:'left'}}>{['📸  Photograph your clothes in seconds','💰  Track cost-per-wear automatically','🏷️  Get told exactly what to sell on Vinted','👗  Try outfits on your manichino','🛍️  Get one smart buy suggestion at a time'].map((tip,i)=><div key={i} style={{fontSize:13,color:'var(--text2)',marginBottom:i<4?10:0,display:'flex',alignItems:'flex-start',gap:8}}>{tip}</div>)}</div><button className="btn-primary" onClick={onNext}>Start adding clothes →</button><div style={{marginTop:12,fontSize:12,color:'var(--text3)'}}>Add at least 5 items for best results</div></div>);
+}
+
+// ── Home ──────────────────────────────────────────────────────────────────────
+function HomeScreen({ state, dispatch }) {
+  const [occasion, setOccasion] = useState('');
+  const [outfits, setOutfits] = useState([]);
+  const [generated, setGenerated] = useState(false);
+  const [savedIds, setSavedIds] = useState(new Set());
+  const [tryOnOutfit, setTryOnOutfit] = useState(null);
+  const score = computeClosetScore(state.items, state.wearLogs);
+  const totalSpent = state.items.reduce((s,i)=>s+(i.purchasePrice||0),0);
+  const timesWorn = state.wearLogs.length;
+  const avgCostPerWear = timesWorn>0 && totalSpent>0 ? (totalSpent/timesWorn).toFixed(2) : 0;
+  const costSaved = calculateCostSaved(state.items, state.wearLogs);
+
+  const generate = () => {
+    if (state.items.length<2) return;
+    setOutfits(generateOutfits(state.items, occasion, state.user));
+    setGenerated(true);
+  };
+
+  const logWear = (outfit) => {
+    outfit.items.forEach(item=>dispatch({type:'ADD_WEAR_LOG',payload:{id:uid(),itemId:item.id,date:Date.now()}}));
+  };
+  const saveOutfit = (outfit) => {
+    dispatch({type:'SAVE_OUTFIT',payload:{...outfit,savedAt:Date.now()}});
+    setSavedIds(prev=>new Set([...prev,outfit.id]));
+  };
+
+  const hour = new Date().getHours();
+  const greeting = hour<12?'Buongiorno':hour<18?'Buon pomeriggio':'Buona sera';
+
+  return (<div className="screen" style={{background:'var(--bg)',paddingBottom:90}}><div style={{padding:'52px 20px 0'}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:20}}><div><div style={{fontSize:12,color:'var(--text3)',fontWeight:500}}>{greeting},</div><h1 style={{fontSize:26,lineHeight:1.1,fontFamily:'Georgia,serif'}}>{state.user.name||'bella'} 👋</h1></div><div style={{textAlign:'right'}}><div style={{fontSize:11,color:'var(--text3)',marginBottom:1}}>Closet Score</div><div style={{fontSize:26,fontWeight:700,color:score>70?'var(--green)':score>40?'var(--accent)':'var(--text2)'}}>{score}</div></div></div>{state.items.length===0?(<div style={{textAlign:'center',padding:'48px 0'}}><div style={{fontSize:56,marginBottom:14}}>👗</div><h2 style={{fontSize:22,marginBottom:8,fontFamily:'Georgia,serif'}}>Your wardrobe awaits</h2><p style={{color:'var(--text2)',marginBottom:24,lineHeight:1.6}}>Add items to start getting outfit suggestions and closet insights.</p><button className="btn-primary" style={{maxWidth:200}} onClick={()=>dispatch({type:'SET_SCREEN',payload:'wardrobe'})}>Add first item</button></div>):(<><div className="card" style={{background:'linear-gradient(135deg, var(--accent-light), #fff)',border:'1.5px solid var(--accent)',marginBottom:14}}><div style={{fontSize:11,letterSpacing:'1.5px',color:'var(--accent-dark)',fontWeight:700,textTransform:'uppercase',marginBottom:10}}>This Month's Value</div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:12}}><div><div style={{fontSize:11,color:'var(--text3)',marginBottom:3}}>Total invested</div><div style={{fontSize:24,fontWeight:700,color:'var(--text)'}}> €{totalSpent}</div></div><div><div style={{fontSize:11,color:'var(--text3)',marginBottom:3}}>Avg cost/wear</div><div style={{fontSize:24,fontWeight:700,color:'var(--accent-dark)'}}>€{avgCostPerWear}</div></div></div>{costSaved>0&&<div style={{background:'rgba(255,255,255,0.5)',borderRadius:8,padding:'10px 12px',borderLeft:'3px solid var(--green)'}}><div style={{fontSize:12,color:'var(--green)',fontWeight:700,marginBottom:2}}>💚 Saved by rewearing</div><div style={{fontSize:22,fontWeight:700,color:'var(--text)'}}>€{costSaved}</div><div style={{fontSize:11,color:'var(--text3)',marginTop:2}}>{timesWorn}× wears instead of buying new</div></div>}</div><div className="card" style={{marginBottom:14}}><div style={{fontSize:11,letterSpacing:'1.5px',color:'var(--accent)',fontWeight:700,textTransform:'uppercase',marginBottom:12}}>Outfit Studio</div><input className="input" placeholder="What's the occasion? (office, dinner, date…)" value={occasion} onChange={e=>setOccasion(e.target.value)} style={{marginBottom:10}}/><button className="btn-primary" onClick={generate}>{generated?'Refresh outfits':'Generate outfits'}</button></div>{generated && outfits.length===0 && (<div style={{textAlign:'center',padding:'28px 0',color:'var(--text3)'}}><div style={{fontSize:32,marginBottom:8}}>🔍</div><div>Add more item types for outfit combinations.</div></div>)}{outfits.map((outfit,idx)=><OutfitCard key={outfit.id} outfit={outfit} index={idx} avatar={state.user.avatar} isSaved={savedIds.has(outfit.id)} onWear={()=>logWear(outfit)} onSave={()=>saveOutfit(outfit)} onTryOn={()=>setTryOnOutfit(outfit)}/>)}<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginTop:4}}><div className="card" style={{textAlign:'center',padding:'14px'}}><div style={{fontSize:22,fontWeight:700}}>{state.items.length}</div><div style={{fontSize:11,color:'var(--text3)'}}>items</div></div><div className="card" style={{textAlign:'center',padding:'14px'}}><div style={{fontSize:22,fontWeight:700}}>{timesWorn}</div><div style={{fontSize:11,color:'var(--text3)'}}>total wears</div></div></div></> )}</div>{tryOnOutfit&&<TryOnModal outfit={tryOnOutfit} avatar={state.user.avatar} onClose={()=>setTryOnOutfit(null)}/>}</div>);
+}
+
+function OutfitCard({ outfit, index, isSaved, onWear, onSave, onTryOn, avatar }) {
+  const moodEmoji = {work:'💼',romantic:'🌹',evening:'🥂',casual:'☀️'};
+  const moodColor = {work:'#e8f0fe',romantic:'#fce4ec',evening:'#ede7f6',casual:'#fff8e1'};
+  return (
+    <div className="outfit-card fade-up" style={{animationDelay:`${index*0.08}s`,cursor:'pointer'}} onClick={onTryOn}>
+      {/* Header */}
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          <div style={{width:34,height:34,borderRadius:'50%',background:moodColor[outfit.mood]||'#f5f5f5',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16}}>{moodEmoji[outfit.mood]||'✨'}</div>
+          <div>
+            <div style={{fontWeight:700,fontSize:14,textTransform:'capitalize'}}>{outfit.mood} look</div>
+            <div style={{fontSize:11,color:'var(--text3)'}}>{outfit.items.length} pieces · tap to try on</div>
+          </div>
+        </div>
+        <button onClick={e=>{e.stopPropagation();onSave();}} style={{background:'none',border:'none',cursor:'pointer',padding:4}}>
+          <Icon name="heart" size={20} color={isSaved?'#e91e63':'var(--text3)'}/>
+        </button>
+      </div>
+
+      {/* Main content: mini mannequin + item list */}
+      <div style={{display:'flex',gap:14,alignItems:'flex-start',marginBottom:14}}>
+        {/* Mini mannequin preview */}
+        <div style={{flexShrink:0,background:'var(--bg2)',borderRadius:12,padding:'10px 6px',display:'flex',justifyContent:'center',alignItems:'flex-end',minHeight:100}}>
+          <Avatar avatar={avatar||{skinTone:'#f4c4a8',hairColor:'#4a3728'}} outfitItems={outfit.items} size="xs"/>
+        </div>
+
+        {/* Item chips */}
+        <div style={{flex:1,display:'flex',flexWrap:'wrap',gap:7,alignContent:'flex-start',paddingTop:2}}>
+          {outfit.items.map(item=>(
+            <div key={item.id} style={{display:'flex',alignItems:'center',gap:5,background:'var(--bg2)',borderRadius:20,padding:'5px 9px',border:'1px solid var(--border)'}}>
+              {item.photo
+                ? <img src={item.photo} style={{width:20,height:20,borderRadius:'50%',objectFit:'cover'}} alt=""/>
+                : <span style={{fontSize:13}}>{CAT_EMOJI[item.category]||'👕'}</span>}
+              {item.color && <span style={{width:10,height:10,borderRadius:'50%',background:COLOR_HEX[item.color]||'#ccc',border:'1px solid rgba(0,0,0,0.1)',flexShrink:0}}/>}
+              <span style={{fontSize:11,fontWeight:500,color:'var(--text2)',maxWidth:64,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{item.name||item.category}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div style={{display:'flex',gap:8}} onClick={e=>e.stopPropagation()}>
+        <button className="btn-primary" style={{fontSize:13,padding:'10px 0',flex:1}} onClick={onWear}>✓ Log wear</button>
+        <button className="btn-ghost" style={{padding:'10px 14px',fontSize:13,borderRadius:30,whiteSpace:'nowrap'}} onClick={onTryOn}>👗 Full view</button>
+      </div>
+    </div>
+  );
+}
+
+function TryOnModal({ outfit, avatar, onClose }) {
+  const moodEmoji = {work:'💼',romantic:'🌹',evening:'🥂',casual:'☀️'};
+  return (<div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}><div className="modal-sheet"><div className="modal-handle"/><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:20}}><div><span style={{fontSize:22,marginRight:8}}>{moodEmoji[outfit.mood]||'✨'}</span><h2 style={{fontSize:22,display:'inline'}}>{outfit.mood.charAt(0).toUpperCase()+outfit.mood.slice(1)} Outfit</h2></div><button onClick={onClose} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text2)'}}><Icon name="close" size={22}/></button></div><div className="avatar-display"><Avatar avatar={avatar} outfitItems={outfit.items} size="lg"/></div><div style={{marginBottom:20}}><h3 style={{fontSize:14,fontWeight:700,marginBottom:12}}>Outfit items</h3><div className="tryon-grid">{outfit.items.map(item=><div key={item.id} className="tryon-item"><div className="tryon-img">{item.photo?<img src={item.photo} alt={item.name}/>:<span>{CAT_EMOJI[item.category]||'👕'}</span>}</div><div className="tryon-info"><div>{item.name || item.category}</div>{item.brand&&<div>{item.brand}</div>}{item.purchasePrice&&<div>Paid €{item.purchasePrice}</div>}{item.brand&&BRAND_LINKS[item.brand]&&<a href={BRAND_LINKS[item.brand]} target="_blank" rel="noopener noreferrer" className="tryon-link">→ Shop similar</a>}</div></div>)}</div></div><div style={{marginTop:20,padding:'14px',background:'var(--accent-light)',borderRadius:10,textAlign:'center'}}><div style={{fontSize:13,color:'var(--accent-dark)',fontWeight:600}}>✨ This outfit is ready!</div><div style={{fontSize:12,color:'var(--accent-dark)',marginTop:4,opacity:0.7}}>Tap any brand to shop similar pieces.</div></div></div></div>);
+}
+
+// ── Wardrobe ──────────────────────────────────────────────────────────────────
+function WardrobeScreen({ state, dispatch }) {
+  const [filter, setFilter] = useState('All');
+  const [showAdd, setShowAdd] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const cats = ['All',...CATEGORIES];
+  const filtered = filter==='All' ? state.items : state.items.filter(i=>i.category===filter);
+
+  return (<div className="screen" style={{background:'var(--bg)'}}><div style={{padding:'52px 20px 14px',display:'flex',justifyContent:'space-between',alignItems:'center'}}><div><h1 style={{fontSize:26,fontFamily:'Georgia,serif'}}>Wardrobe</h1><div style={{fontSize:12,color:'var(--text3)',marginTop:2}}>{state.items.length} items · {[...new Set(state.items.map(i=>i.category))].length} categories</div></div><button onClick={()=>setShowAdd(true)} style={{background:'var(--text)',color:'#fff',border:'none',borderRadius:'50%',width:40,height:40,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}}><Icon name="plus" size={20} color="#fff"/></button></div><div style={{display:'flex',gap:8,overflowX:'auto',padding:'0 20px 14px'}}>{cats.map(c=><button key={c} onClick={()=>setFilter(c)} style={{flexShrink:0,padding:'8px 14px',borderRadius:30,fontSize:13,fontWeight:500,border:`1.5px solid ${filter===c?'var(--text)':'var(--border)'}`,background:filter===c?'var(--text)':'var(--card)',color:filter===c?'#fff':'var(--text2)',cursor:'pointer',transition:'all 0.15s'}}>{c}</button>))}</div>{filtered.length===0?(<div style={{textAlign:'center',padding:'60px 24px',color:'var(--text3)'}}><div style={{fontSize:40,marginBottom:10}}>{CAT_EMOJI[filter]||'🛍️'}</div><div style={{fontSize:16,fontWeight:600,color:'var(--text2)',marginBottom:6}}>{filter==='All'?'Your wardrobe is empty':`No ${filter.toLowerCase()} yet`}</div><div style={{fontSize:13,marginBottom:20}}>Photograph a piece to add it.</div><button className="btn-primary" style={{maxWidth:160,margin:'0 auto'}} onClick={()=>setShowAdd(true)}>Add item</button></div>):(<div className="wardrobe-grid">{filtered.map(item=><WardrobeCard key={item.id} item={item} wearLogs={state.wearLogs} onClick={()=>setSelectedItem(item)}/>)}</div>)}{showAdd&&<AddItemModal state={state} dispatch={dispatch} onClose={()=>setShowAdd(false)}/>}{selectedItem&&<ItemDetailModal item={selectedItem} wearLogs={state.wearLogs} dispatch={dispatch} onClose={()=>setSelectedItem(null)}/>}</div>);
+}
+
+function WardrobeCard({ item, wearLogs, onClick }) {
+  const count = wearCount(item.id, wearLogs);
+  const c = cpw(item, wearLogs);
+  return (<div className="wardrobe-item" onClick={onClick}><div className="wardrobe-item-img">{item.photo?<img src={item.photo} alt={item.name}/>:<span>{CAT_EMOJI[item.category]||'👕'}</span>}</div><div style={{padding:'10px 12px 12px'}}><div style={{fontWeight:600,fontSize:13,marginBottom:2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{item.name||item.category}</div>{item.brand&&<div style={{fontSize:11,color:'var(--accent)',fontWeight:700,marginBottom:4}}>{item.brand}</div>}<div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><span style={{fontSize:11,color:'var(--text3)'}}>{count}× worn</span>{c!==null&&<span className={`tag ${c<5?'tag-green':c>10?'tag-red':'tag-gold'}`}>€{c}/wear</span>}</div></div></div>);
+}
+
+function AddItemModal({ state, dispatch, onClose }) {
+  const [form, setForm] = useState({name:'',category:'Tops',color:'Black',brand:'',purchasePrice:'',season:'All Year',photo:null});
+  const fileRef = useRef();
+  const set = (k,v) => setForm(f=>({...f,[k]:v}));
+  const handlePhoto = e => {
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => set('photo', ev.target.result);
+    reader.readAsDataURL(file);
+  };
+  const handleSubmit = () => {
+    dispatch({type:'ADD_ITEM',payload:{id:uid(),...form,purchasePrice:form.purchasePrice?parseFloat(form.purchasePrice):null,addedAt:Date.now()}});
+    onClose();
+  };
+  return (<div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}><div className="modal-sheet"><div className="modal-handle"/><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:20}}><h2 style={{fontSize:22}}>Add item</h2><button onClick={onClose} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text2)'}}><Icon name="close" size={22}/></button></div><input ref={fileRef} type="file" accept="image/*" style={{display:'none'}} onChange={handlePhoto}/><div className="photo-upload" onClick={()=>fileRef.current.click()} style={{marginBottom:18}}>{form.photo?<img src={form.photo} alt="" style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:'var(--radius)'}}/>:<><Icon name="camera" size={30} color="var(--text3)"/><span style={{fontSize:13,color:'var(--text3)',fontWeight:500}}>Tap to photograph item</span></>}</div><div style={{display:'flex',flexDirection:'column',gap:14}}><div><div className="input-label">Item name</div><input className="input" placeholder="White linen shirt" value={form.name} onChange={e=>set('name',e.target.value)}/></div><div><div className="input-label">Brand (optional)</div><input className="input" placeholder="COS, Zara, Sézane…" value={form.brand} onChange={e=>set('brand',e.target.value)} list="brands-list"/><datalist id="brands-list">{ALL_BRANDS.map(b=><option key={b} value={b}/>)}</datalist></div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}><div><div className="input-label">Category</div><select className="input" value={form.category} onChange={e=>set('category',e.target.value)}>{CATEGORIES.map(c=><option key={c} value={c}>{c}</option>)}</select></div><div><div className="input-label">Price paid (€)</div><input className="input" type="number" placeholder="45" value={form.purchasePrice} onChange={e=>set('purchasePrice',e.target.value)}/></div></div><div><div className="input-label" style={{marginBottom:8}}>Colour</div><div style={{display:'flex',flexWrap:'wrap',gap:5}}>{COLORS.map(c=><div key={c} onClick={()=>set('color',c)} style={{display:'flex',alignItems:'center',gap:5,padding:'5px 10px',border:`1.5px solid ${form.color===c?'var(--text)':'var(--border)'}`,borderRadius:30,cursor:'pointer',fontSize:12,background:form.color===c?'var(--text)':'var(--card)',color:form.color===c?'#fff':'var(--text2)',transition:'all 0.15s'}}><div style={{width:9,height:9,borderRadius:'50%',background:COLOR_HEX[c]||'#ccc',border:c==='White'?'1px solid #ddd':'none',flexShrink:0}}/>{c}</div>)}</div></div><div><div className="input-label">Season</div><div style={{display:'flex',gap:8}}>{SEASONS.map(s=><button key={s} onClick={()=>set('season',s)} style={{flex:1,padding:'8px 4px',borderRadius:8,fontSize:12,fontWeight:500,border:`1.5px solid ${form.season===s?'var(--text)':'var(--border)'}`,background:form.season===s?'var(--text)':'var(--card)',color:form.season===s?'#fff':'var(--text2)',cursor:'pointer',transition:'all 0.15s'}}>{s}</button>)}</div></div></div><button className="btn-primary" style={{marginTop:22}} onClick={handleSubmit}>Add to wardrobe</button></div></div>);
+}
+
+function ItemDetailModal({ item, wearLogs, dispatch, onClose }) {
+  const count = wearCount(item.id, wearLogs);
+  const c = cpw(item, wearLogs);
+  const resale = getResaleEstimate(item);
+  const platform = getResalePlatform(item);
+  return (<div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}><div className="modal-sheet"><div className="modal-handle"/><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:18}}><h2 style={{fontSize:20}}>{item.name||item.category}</h2><button onClick={onClose} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text2)'}}><Icon name="close" size={22}/></button></div>{item.photo&&<div style={{borderRadius:12,overflow:'hidden',marginBottom:14,height:180}}><img src={item.photo} alt="" style={{width:'100%',height:'100%',objectFit:'cover'}}/></div>}{!item.photo&&<div style={{fontSize:60,textAlign:'center',padding:'16px 0',marginBottom:6}}>{CAT_EMOJI[item.category]||'👕'}</div>}<div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:10,marginBottom:14}}>{[{v:count,l:'times worn'},{v:c!==null?`€${c}`:'–',l:'per wear'},{v:item.purchasePrice?`€${item.purchasePrice}`:'–',l:'paid'}].map((s,i)=><div key={i} className="card" style={{textAlign:'center',padding:'12px 8px'}}><div style={{fontSize:18,fontWeight:700}}>{s.v}</div><div style={{fontSize:11,color:'var(--text3)'}}>{s.l}</div></div>)}</div>{item.brand&&<div style={{marginBottom:10,fontSize:13}}><span style={{color:'var(--text3)'}}>Brand: </span><span style={{fontWeight:700,color:'var(--accent)'}}>{item.brand}</span></div>}{item.brand&&BRAND_LINKS[item.brand]&&<a href={BRAND_LINKS[item.brand]} target="_blank" rel="noopener noreferrer" style={{display:'block',marginBottom:12,padding:'12px 14px',background:'var(--accent)',color:'#fff',borderRadius:10,textAlign:'center',fontWeight:600,fontSize:14,textDecoration:'none'}}>→ Shop more from {item.brand}</a>}{resale&&<div style={{background:'#fffbf2',border:'1.5px solid #f0d4a0',borderRadius:12,padding:'14px 16px',marginBottom:14}}><div style={{fontWeight:600,fontSize:14,marginBottom:3}}>Sell on {platform}</div><div style={{fontSize:20,fontWeight:700,color:'var(--accent-dark)',marginBottom:2}}>≈ €{resale}</div><div style={{fontSize:12,color:'var(--text3)'}}>{count===0?'Never worn — great condition.':'Based on brand & category resale value.'}</div></div>}<div style={{display:'flex',gap:10}}><button className="btn-primary" style={{flex:1}} onClick={()=>{ dispatch({type:'ADD_WEAR_LOG',payload:{id:uid(),itemId:item.id,date:Date.now()}}); onClose(); }}>Log wear today</button><button onClick={()=>{ dispatch({type:'REMOVE_ITEM',payload:item.id}); onClose(); }} style={{background:'#fdecea',border:'none',borderRadius:40,padding:'14px 18px',cursor:'pointer',color:'var(--red)'}}><Icon name="trash" size={18} color="var(--red)"/></button></div></div></div>);
+}
+
+// ── Optimizer ─────────────────────────────────────────────────────────────────
+function OptimizerScreen({ state, dispatch }) {
+  const { items, wearLogs, user } = state;
+  const totalValue = items.reduce((s,i)=>s+(i.purchasePrice||0),0);
+  const unusedItems = items.filter(i=>wearCount(i.id,wearLogs)===0&&i.purchasePrice);
+  const unusedValue = unusedItems.reduce((s,i)=>s+(i.purchasePrice||0),0);
+  const recoverableValue = unusedItems.reduce((s,i)=>s+(getResaleEstimate(i)||0),0);
+  const sellCandidates = getSellCandidates(items, wearLogs);
+  const score = computeClosetScore(items, wearLogs);
+  const gap = getGapSuggestion(items, user.brands||[], user.budget||'mid');
+  const scoreDeg = `${Math.round((score/100)*360)}deg`;
+  const wastePrevented = calculateWastePrevented(items, wearLogs);
+
+  if (items.length===0) {
+    return (<div className="screen" style={{background:'var(--bg)',padding:'52px 20px 90px',alignItems:'center',justifyContent:'center'}}><div style={{textAlign:'center'}}><div style={{fontSize:52,marginBottom:14}}>📊</div><h2 style={{fontSize:22,marginBottom:8,fontFamily:'Georgia,serif'}}>No data yet</h2><p style={{color:'var(--text2)',marginBottom:24,lineHeight:1.6}}>Add wardrobe items to unlock your closet analytics and optimizer.</p><button className="btn-primary" style={{maxWidth:200}} onClick={()=>dispatch({type:'SET_SCREEN',payload:'wardrobe'})}>Add items</button></div></div>);
+  }
+
+  return (<div className="screen" style={{background:'var(--bg)',paddingBottom:90}}><div style={{padding:'52px 20px 0'}}><h1 style={{fontSize:26,fontFamily:'Georgia,serif',marginBottom:2}}>Optimizer</h1><p style={{fontSize:13,color:'var(--text3)',marginBottom:20}}>Your wardrobe intelligence report</p><div className="card-accent" style={{marginBottom:14,position:'relative',overflow:'hidden'}}><div style={{position:'absolute',right:-16,top:-16,fontSize:80,opacity:0.06}}>💰</div><div style={{fontSize:11,letterSpacing:'1.5px',color:'rgba(255,255,255,0.45)',fontWeight:700,textTransform:'uppercase',marginBottom:12}}>Wardrobe Value</div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginBottom:14}}><div><div style={{fontSize:30,fontWeight:700}}>€{totalValue}</div><div style={{fontSize:12,color:'rgba(255,255,255,0.45)',marginTop:2}}>total invested</div></div><div><div style={{fontSize:30,fontWeight:700,color:'#f5c842'}}>€{unusedValue}</div><div style={{fontSize:12,color:'rgba(255,255,255,0.45)',marginTop:2}}>sitting unworn</div></div></div>{recoverableValue>0&&<div style={{background:'rgba(255,255,255,0.1)',borderRadius:10,padding:'12px 14px'}}><div style={{fontSize:13,color:'rgba(255,255,255,0.6)',marginBottom:3}}>💶 Recoverable on Vinted / Vestiaire</div><div style={{fontSize:22,fontWeight:700,color:'#a8e6cf'}}>≈ €{recoverableValue}</div></div>}</div>{wastePrevented>0&&<div className="card" style={{background:'linear-gradient(135deg,#d8f3dc,#fff)',border:'1.5px solid var(--green)',marginBottom:14}}><div style={{display:'flex',alignItems:'flex-start',gap:14}}><div style={{fontSize:28,flexShrink:0}}>♻️</div><div><div style={{fontSize:11,letterSpacing:'1.5px',color:'var(--green)',fontWeight:700,textTransform:'uppercase',marginBottom:6}}>This month prevented</div><div style={{fontSize:28,fontWeight:700,color:'var(--green)',marginBottom:2}}>€{wastePrevented}</div><div style={{fontSize:12,color:'var(--text2)',lineHeight:1.5}}>By rewearing, you avoided €{wastePrevented} in new purchases & waste.</div></div></div></div>}<div className="card" style={{display:'flex',alignItems:'center',gap:18,marginBottom:14,padding:'16px 18px'}}><div style={{width:76,height:76,borderRadius:'50%',background:`conic-gradient(var(--accent) 0deg, var(--accent) ${scoreDeg}, var(--border) ${scoreDeg})`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><div style={{width:58,height:58,borderRadius:'50%',background:'var(--card)',display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column'}}><div style={{fontSize:18,fontWeight:700}}>{score}</div><div style={{fontSize:9,color:'var(--text3)'}}>/100</div></div></div><div><div style={{fontWeight:700,fontSize:16,marginBottom:4}}>Closet Score</div><div style={{fontSize:13,color:'var(--text2)',lineHeight:1.5}}>{score>=70?'🎉 Excellent wardrobe efficiency':score>=40?'👍 Good — a few tweaks possible':'💡 Lots of unused potential'}</div><div style={{fontSize:12,color:'var(--text3)',marginTop:6}}>{items.filter(i=>wearCount(i.id,wearLogs)>0).length}/{items.length} items worn · {[...new Set(items.map(i=>i.category))].length} categories</div></div></div>{gap&&<div style={{marginBottom:16}}><div style={{fontWeight:700,fontSize:16,marginBottom:3}}>Smart Buy</div><div style={{fontSize:12,color:'var(--text3)',marginBottom:10}}>One purchase that unlocks the most new looks</div><div className="card" style={{border:'1.5px solid var(--accent-light)',background:'linear-gradient(135deg,var(--accent-light),#fff)'}}><div style={{display:'flex',gap:14,alignItems:'flex-start'}}><div style={{fontSize:32,flexShrink:0}}>{CAT_EMOJI[gap.cat]||'🛍️'}</div><div><div style={{fontWeight:700,fontSize:15,marginBottom:5}}>A <span style={{color:'var(--accent-dark)'}}>{gap.suggestedBrand}</span> {gap.suggestion}</div><div style={{fontSize:13,color:'var(--text2)',lineHeight:1.5,marginBottom:10}}>Would unlock ~<strong>{gap.newLooks} new outfit combinations</strong> from what you already own.</div>{BRAND_LINKS[gap.suggestedBrand]&&<a href={BRAND_LINKS[gap.suggestedBrand]} target="_blank" rel="noopener noreferrer" style={{display:'inline-block',marginBottom:8,padding:'8px 14px',background:'var(--accent)',color:'#fff',borderRadius:8,fontWeight:600,fontSize:12,textDecoration:'none'}}>→  Shop {gap.suggestedBrand}</a>}<br/><span className="tag tag-gold">Gap: {gap.cat}</span></div></div></div></div>)</}</div></div>);
+}
+
+// ── Profile ───────────────────────────────────────────────────────────────────
+function ProfileScreen({ state, dispatch }) {
+  const [showReset, setShowReset] = useState(false);
+  const { items, wearLogs, user, savedOutfits } = state;
+  const mostWorn = items.length>0 ? items.reduce((b,i)=>wearCount(i.id,wearLogs)>wearCount(b.id,wearLogs)?i:b,items[0]) : null;
+  const score = computeClosetScore(items, wearLogs);
+  const resaleRecovered = calculateResaleRecovered(items, wearLogs);
+
+  return (<div className="screen" style={{background:'var(--bg)',padding:'52px 20px 90px'}}><div style={{display:'flex',alignItems:'center',gap:16,marginBottom:24}}><div style={{width:62,height:62,borderRadius:'50%',background:'linear-gradient(135deg,var(--accent),var(--accent-dark))',display:'flex',alignItems:'center',justifyContent:'center',fontSize:24,color:'#fff',fontWeight:700,fontFamily:'Georgia,serif',flexShrink:0}}>{user.name?user.name[0].toUpperCase():'?'}</div><div><h1 style={{fontSize:22,fontFamily:'Georgia,serif'}}>{user.name||'Your Wardrobe'}</h1>{user.city&&<div style={{fontSize:13,color:'var(--text3)'}}>📍 {user.city}</div>}<div style={{display:'flex',gap:5,marginTop:5,flexWrap:'wrap'}}>{user.styleVibes.slice(0,3).map(v=><span key={v} className="tag tag-gold">{v}</span>)}</div></div></div><div style={{marginBottom:20}}><div style={{fontWeight:700,fontSize:15,marginBottom:10}}>Your Manichino</div><div style={{display:'flex',justifyContent:'center'}}><Avatar avatar={user.avatar||{skinTone:'#f4c4a8',hairColor:'#4a3728'}} size="sm"/></div></div><div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:10,marginBottom:18}}>{[{l:'Items',v:items.length},{l:'Wears',v:wearLogs.length},{l:'Score',v:score}].map(s=><div key={s.l} className="card" style={{textAlign:'center',padding:'14px 8px'}}><div style={{fontSize:22,fontWeight:700}}>{s.v}</div><div style={{fontSize:11,color:'var(--text3)'}}>{s.l}</div></div>)}</div>{(user.styleVibes.length>0||user.brands.length>0)&&<div className="card" style={{marginBottom:14}}><div style={{fontWeight:700,fontSize:15,marginBottom:12}}>Your Style DNA</div>{user.styleVibes.length>0&&<div style={{marginBottom:10}}><div style={{fontSize:11,color:'var(--text3)',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.5px',marginBottom:6}}>Aesthetic</div><div style={{display:'flex',flexWrap:'wrap'}}>{user.styleVibes.map(v=><span key={v} className="chip selected" style={{fontSize:12,padding:'5px 12px'}}>{v}</span>)}</div></div>}{user.brands.length>0&&<div><div style={{fontSize:11,color:'var(--text3)',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.5px',marginBottom:6}}>Brands</div><div style={{display:'flex',flexWrap:'wrap'}}>{user.brands.map(b=><span key={b} className="chip" style={{fontSize:12,padding:'5px 12px',background:'var(--accent-light)',borderColor:'var(--accent-light)',color:'var(--accent-dark)'}}>{b}</span>)}</div></div>}</div>}{resaleRecovered>0&&<div className="card" style={{background:'linear-gradient(135deg,#fff5e6,#fff)',border:'1.5px solid var(--accent)',marginBottom:14}}><div style={{fontSize:11,letterSpacing:'1.5px',color:'var(--accent-dark)',fontWeight:700,textTransform:'uppercase',marginBottom:6}}>📦 Potential resale value</div><div style={{fontSize:28,fontWeight:700,color:'var(--accent-dark)',marginBottom:4}}>≈ €{resaleRecovered}</div><div style={{fontSize:12,color:'var(--text2)'}}>From items never worn. Sell on Vinted or Vestiaire Collective to recover cash.</div></div>}{mostWorn&&wearCount(mostWorn.id,wearLogs)>0&&<div className="card" style={{marginBottom:14,display:'flex',gap:12,alignItems:'center'}}><div style={{fontSize:32,flexShrink:0}}>{mostWorn.photo?<img src={mostWorn.photo} style={{width:46,height:54,objectFit:'cover',borderRadius:8}} alt=""/>:CAT_EMOJI[mostWorn.category]||'👕'}</div><div><div style={{fontSize:11,color:'var(--accent)',fontWeight:700,textTransform:'uppercase',letterSpacing:'1px'}}>Most worn</div><div style={{fontWeight:600,fontSize:15}}>{mostWorn.name||mostWorn.category}</div><div style={{fontSize:12,color:'var(--text3)'}}>{wearCount(mostWorn.id,wearLogs)}× worn{mostWorn.purchasePrice?` · €${cpw(mostWorn,wearLogs)}/wear`:''}</div></div></div>}{savedOutfits.length>0&&<div style={{marginBottom:18}}><div style={{fontWeight:700,fontSize:15,marginBottom:10}}>Saved Outfits ({savedOutfits.length})</div>{savedOutfits.map(outfit=><div key={outfit.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'12px 14px',background:'var(--card)',borderRadius:10,marginBottom:8,border:'1px solid var(--border)'}}><div style={{display:'flex',gap:6}}>{outfit.items.slice(0,4).map(i=><div key={i.id} style={{width:32,height:38,borderRadius:6,background:'var(--bg2)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,overflow:'hidden',border:'1px solid var(--border)'}}>{i.photo?<img src={i.photo} style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:6}} alt=""/>:CAT_EMOJI[i.category]||'👕'}</div>))}</div><div style={{display:'flex',gap:8,alignItems:'center'}}><span style={{fontSize:12,color:'var(--text3)',textTransform:'capitalize'}}>{outfit.mood}</span><button onClick={()=>dispatch({type:'REMOVE_SAVED_OUTFIT',payload:outfit.id})} style={{background:'none',border:'none',cursor:'pointer',color:'var(--text3)',padding:2}}><Icon name="close" size={16} color="var(--text3)"/></button></div></div>))}</div>}<div style={{borderTop:'1px solid var(--border)',paddingTop:18}}>{!showReset?<button className="btn-ghost" style={{width:'100%',color:'var(--red)',borderColor:'#fdecea'}} onClick={()=>setShowReset(true)}>Reset all data</button>:<div style={{background:'#fdecea',borderRadius:12,padding:'16px'}}><div style={{fontWeight:600,marginBottom:6}}>Reset everything?</div><div style={{fontSize:13,color:'var(--text2)',marginBottom:14}}>All items, wear logs, and settings will be deleted.</div><div style={{display:'flex',gap:10}}><button className="btn-ghost" style={{flex:1,fontSize:13,padding:'10px 0'}} onClick={()=>setShowReset(false)}>Cancel</button><button style={{flex:1,background:'var(--red)',color:'#fff',border:'none',borderRadius:30,fontSize:13,fontWeight:600,cursor:'pointer',padding:'10px 0'}} onClick={()=>dispatch({type:'RESET_STATE'})}>Reset</button></div></div>}</div></div>);
+}
+
+// ── Mount ─────────────────────────────────────────────────────────────────────
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App/>);
+</script>
+</body>
+</html>
